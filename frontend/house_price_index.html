@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>House Price Predictor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 680px;
+            /* ⬅ bigger card */
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+
+        h1 {
+            margin: 0 0 14px;
+            font-size: 34px;
+            /* ⬅ bigger */
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 16px;
+            /* ⬅ bigger */
+            color: #555;
+            margin-bottom: 35px;
+        }
+
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            /* ⬅ more space */
+        }
+
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field.full {
+            grid-column: span 2;
+        }
+
+        label {
+            font-size: 14px;
+            /* ⬅ bigger */
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+
+        input,
+        select {
+            padding: 14px 16px;
+            /* ⬅ more padding */
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            /* ⬅ bigger text */
+        }
+
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            margin-top: 35px;
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            /* ⬅ bigger */
+            font-weight: 600;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 14px;
+            background: #f3f4f6;
+            text-align: center;
+            font-size: 20px;
+            /* ⬅ bigger */
+            font-weight: 600;
+        }
+
+
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        /* Chat Button */
+        #chat-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+
+            width: 68px;
+            /* ⬅ bigger */
+            height: 68px;
+
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+
+            border-radius: 50%;
+            font-size: 30px;
+            /* ⬅ bigger icon */
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            z-index: 1000;
+        }
+
+
+        /* Chat Window */
+        #chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+
+            width: 420px;
+            /* ⬅ bigger width */
+            height: 540px;
+            /* ⬅ bigger height */
+
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+
+        /* Header */
+        #chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+
+            padding: 16px 18px;
+            /* ⬅ more padding */
+            font-size: 18px;
+            /* ⬅ bigger text */
+            font-weight: 700;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
+        }
+
+
+        #chat-close {
+            cursor: pointer;
+        }
+
+        /* Messages */
+        #chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #f4f6f8;
+        }
+
+        /* Message bubbles */
+        .message {
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            /* ⬅ more padding */
+            border-radius: 14px;
+            max-width: 85%;
+            font-size: 16px;
+            /* ⬅ BIGGER FONT */
+            line-height: 1.4;
+        }
+
+
+        .user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .bot {
+            background: #f1f5f9;
+            color: #111;
+            align-self: flex-start;
+        }
+
+
+        /* Input area */
+        #chat-input-area {
+            display: flex;
+            flex-direction: column;
+            /* ⬅ stack input + button */
+            gap: 12px;
+            border-top: 1px solid #ddd;
+            padding: 14px;
+        }
+
+
+
+        #chat-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 12px;
+            outline: none;
+        }
+
+
+        #chat-input-area button {
+            align-self: center;
+            /* ⬅ center button */
+            width: 70%;
+            /* ⬅ big button */
+            padding: 14px 0;
+
+            font-size: 18px;
+            /* ⬅ bigger text */
+            font-weight: 700;
+
+            border-radius: 999px;
+            /* ⬅ pill shape */
+            border: none;
+
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #chat-input-area button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+        }
+
+
+
+
+        @media (max-width: 480px) {
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<!-- Floating Chat Button -->
+<div id="chat-toggle">💬</div>
+
+<!-- Chat Window -->
+<div id="chat-window">
+    <div id="chat-header">
+        🏠 DAKU AI
+        <span id="chat-close">✖</span>
+    </div>
+
+    <div id="chat-messages"></div>
+
+    <div id="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Describe your house..." />
+        <button onclick="sendChat()">Send</button>
+    </div>
+</div>
+
+
+<body>
+
+    <div class="card">
+        <h1>🏠 House Price Predictor</h1>
+        <div class="subtitle">Estimate property value instantly using ML</div>
+
+        <div class="grid">
+            <div class="field">
+                <label>Area (sq ft)</label>
+                <input type="number" id="area" min="300" value="300">
+            </div>
+
+            <div class="field">
+                <label>Bedrooms</label>
+                <input type="number" id="bedrooms" min="0" value="1">
+            </div>
+
+            <div class="field">
+                <label>Bathrooms</label>
+                <input type="number" id="bathrooms" min="0" value="1">
+            </div>
+
+            <div class="field">
+                <label>Stories</label>
+                <input type="number" id="stories" min="0" max="20" value="1">
+            </div>
+
+            <div class="field">
+                <label>Parking</label>
+                <input type="number" id="parking" min="0" value="1">
+            </div>
+
+            <div class="field">
+                <label>Main Road</label>
+                <select id="mainroad">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Guest Room</label>
+                <select id="guestroom">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Basement</label>
+                <select id="basement">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Air Conditioning</label>
+                <select id="airconditioning">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Hot Water Heating</label>
+                <select id="hotwaterheating">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Preferred Area</label>
+                <select id="prefarea">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label>Furnishing Status</label>
+                <select id="furnishingstatus">
+                    <option value="furnished">Furnished</option>
+                    <option value="semi-furnished">Semi-Furnished</option>
+                    <option value="unfurnished">Unfurnished</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="predict()">Predict Price</button>
+
+        <div class="result" id="result">💡 Enter details to predict price</div>
+
+        <div class="footer">
+            Powered by n8n + Machine Learning
+        </div>
+
+    </div>
+
+
+    <script>
+        async function predict() {
+
+            // Read values
+            const areaVal = +area.value;
+            const bedroomsVal = +bedrooms.value;
+            const bathroomsVal = +bathrooms.value;
+            const storiesVal = +stories.value;
+            const parkingVal = +parking.value;
+
+            const resultDiv = document.getElementById("result");
+
+            // ❌ Validation: no negative values
+            if (
+                areaVal < 0 ||
+                bedroomsVal < 0 ||
+                bathroomsVal < 0 ||
+                storiesVal < 0 ||
+                parkingVal < 0
+            ) {
+                resultDiv.innerText = "❌ Values cannot be negative";
+                return;
+            }
+
+            // ❌ Validation: stories > 20
+            if (storiesVal > 20) {
+                resultDiv.innerText = "❌ Invalid stories input. Stories cannot be above 20.";
+                return;
+            }
+
+            // ✅ If valid, build payload
+            const payload = {
+                area: areaVal,
+                bedrooms: bedroomsVal,
+                bathrooms: bathroomsVal,
+                stories: storiesVal,
+                parking: parkingVal,
+                mainroad: mainroad.value,
+                guestroom: guestroom.value,
+                basement: basement.value,
+                hotwaterheating: hotwaterheating.value,
+                airconditioning: airconditioning.value,
+                prefarea: prefarea.value,
+                furnishingstatus: furnishingstatus.value
+            };
+
+            resultDiv.innerText = "⏳ Predicting price...";
+
+            try {
+                const res = await fetch(
+                    "https://dakshit02.app.n8n.cloud/webhook-test/330835e1-cc9e-43ab-b45c-c0ef73c6356c",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                const data = await res.json();
+                resultDiv.innerText = data.message;
+
+            } catch (e) {
+                resultDiv.innerText = "❌ Failed to get prediction";
+            }
+        }
+    </script>
+    <script>
+        const chatToggle = document.getElementById("chat-toggle");
+        const chatWindow = document.getElementById("chat-window");
+        const chatClose = document.getElementById("chat-close");
+        const chatMessages = document.getElementById("chat-messages");
+
+        chatToggle.onclick = () => {
+            chatWindow.style.display = "flex";
+        };
+
+        chatClose.onclick = () => {
+            chatWindow.style.display = "none";
+        };
+
+        function addMessage(text, sender) {
+            const div = document.createElement("div");
+            div.className = `message ${sender}`;
+            div.innerText = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendChat() {
+            const input = document.getElementById("chat-input");
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage(message, "user");
+            input.value = "";
+
+            addMessage("🤖 Thinking...", "bot");
+
+            try {
+                const res = await fetch(
+                    "https://dakshit02.app.n8n.cloud/webhook-test/house-chat",
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ message })
+                    }
+                );
+
+                const data = await res.json();
+                chatMessages.lastChild.remove(); // remove thinking
+                // addMessage(data.message, "bot");
+                addMessage(data.reply, "bot");  //changed
+
+
+            } catch {
+                chatMessages.lastChild.remove();
+                addMessage("❌ Error contacting server", "bot");
+            }
+        }
+    </script>
+
+
+
+
+
+</body>
+
+</html>
